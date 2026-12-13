@@ -5,17 +5,21 @@
  *
  * COLLAPSED is always visible and clearly named: a compact pill reading
  * "Threat Calendar" with a live count, so a first-time visitor knows what it is
- * and that it is interactive. The earlier version was a faint wide bar with no
- * name, which read as decoration and nobody opened it.
+ * and that it is interactive.
  *
  * EXPANDED pops the pill out into a stats panel: the headline numbers, a few
  * recent entries, a button to collapse back to the pill, and a button to the
  * full calendar on BreachForge.
  *
+ * ALWAYS VISIBLE, even when the feed fails. An earlier version called
+ * host.remove() on any fetch error, so a single blocked or slow request made the
+ * whole bar disappear ("missing all together"). The brief is a bar that is always
+ * there, so now the pill renders first and the live numbers fill in afterwards;
+ * if the feed never answers, the pill stays, just without counts, and still links
+ * to the full calendar. Only a missing host div or an already-built root stops it.
+ *
  * WHY A SHADOW ROOT. It runs inside sites with different design systems, so the
  * shadow root stops its CSS and theirs from touching each other.
- * WHY IT HIDES ON FAILURE. On a marketing homepage a broken strip is worse than
- * nothing, so a failed data fetch removes it and logs to the console.
  *
  * Per-site settings on the host div:
  *   data-accent  brand accent, chrome only. Confirmed stays orange, claimed
@@ -51,6 +55,7 @@
   "@media(prefers-reduced-motion:reduce){.dot{animation:none}}"+
   ".iname{font-weight:700;font-size:13.5px;color:#fff;white-space:nowrap;letter-spacing:.01em}"+
   ".idiv{width:1px;height:16px;background:rgba(255,255,255,.16)}"+
+  ".idiv.hide,.istat.hide{display:none}"+
   ".istat{font-family:ui-monospace,monospace;font-size:12px;color:#aeb9c9;white-space:nowrap}"+
   ".istat b{color:"+CONFIRMED+";font-weight:700}"+
   ".iopen{display:inline-flex;align-items:center;gap:5px;font-family:ui-monospace,monospace;font-size:9.5px;font-weight:700;letter-spacing:.06em;"+
@@ -66,7 +71,6 @@
   ".b.open .panel{display:block}"+
   ".phead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}"+
   ".ptitle{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:#fff}"+
-  ".ptitle .dot{position:relative;top:0}"+
   ".close{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:ui-monospace,monospace;font-size:10px;font-weight:700;"+
     "letter-spacing:.06em;text-transform:uppercase;color:"+ACCENT+";background:none;border:1px solid "+ACCENT+";border-radius:999px;padding:6px 11px}"+
   ".close svg{width:10px;height:10px;transform:rotate(180deg)}"+
@@ -76,6 +80,7 @@
   ".tile.hot .n{color:"+CONFIRMED+"}"+
   ".tile .l{font-size:10.5px;color:#8c99ab;margin-top:5px;line-height:1.3}"+
   ".strip{display:flex;gap:2px;align-items:flex-end;height:22px;margin-bottom:13px}"+
+  ".strip.hide,.feed.hide,.note.hide{display:none}"+
   ".bar{flex:1 1 0;min-width:2px;border-radius:2px 2px 0 0;height:16%;background:#1b2330}"+
   ".bar.s{background:rgba(255,176,103,.14);border:1px solid rgba(255,176,103,.5)}"+
   ".bar.c{background:"+CONFIRMED+"}"+
@@ -88,69 +93,80 @@
   ".it .tg{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;padding:3px 7px;border-radius:999px;white-space:nowrap}"+
   ".it .tg.c{background:"+CONFIRMED+";color:#140a05}"+
   ".it .tg.s{background:rgba(255,176,103,.12);color:#ffb067;border:1px solid rgba(255,176,103,.5)}"+
+  ".note{font-size:12px;color:#8c99ab;margin-bottom:13px}"+
   ".cta{display:block;text-align:center;font-weight:700;font-size:13px;color:#140a05;background:"+CONFIRMED+";"+
     "padding:11px 16px;border-radius:10px;text-decoration:none}"+
-  "@media(max-width:520px){.tiles{grid-template-columns:repeat(3,1fr)}.it{grid-template-columns:1fr auto}.it .dt{grid-column:1/-1}}";
+  "@media(max-width:520px){.it{grid-template-columns:1fr auto}.it .dt{grid-column:1/-1}}";
 
   var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>';
 
-  function build(cases, signal){
+  // Render the island + panel shell straight away, so the bar is on the page
+  // before (and regardless of) the feed. populate() fills the live numbers in.
+  var root = host.attachShadow({mode:"open"});
+  var st = document.createElement("style"); st.textContent = CSS; root.appendChild(st);
+  var b = document.createElement("div"); b.className = "b host";
+  b.innerHTML =
+    '<button class="island" aria-expanded="false" aria-label="Open the Threat Calendar">'+
+      '<span class="dot"></span>'+
+      '<span class="iname">Threat Calendar</span>'+
+      '<span class="idiv hide"></span>'+
+      '<span class="istat hide"></span>'+
+      '<span class="iopen">View'+CHEV+'</span>'+
+    '</button>'+
+    '<div class="panel" role="region" aria-label="Threat Calendar summary">'+
+      '<div class="phead">'+
+        '<span class="ptitle"><span class="dot"></span>UK &amp; Europe Threat Calendar</span>'+
+        '<button class="close">Collapse'+CHEV+'</button>'+
+      '</div>'+
+      '<div class="tiles">'+
+        '<div class="tile hot"><div class="n" data-n="confirmed">&bull;</div><div class="l">confirmed incidents</div></div>'+
+        '<div class="tile"><div class="n" data-n="cases">&bull;</div><div class="l">full case files</div></div>'+
+        '<div class="tile"><div class="n" data-n="signal">&bull;</div><div class="l">Signal rulings</div></div>'+
+      '</div>'+
+      '<div class="strip hide" aria-hidden="true"></div>'+
+      '<div class="feed hide"></div>'+
+      '<div class="note hide">Live figures are updating. Open the calendar for the full picture.</div>'+
+      '<a class="cta" href="'+BASE+'/threat-calendar/">Open the full Threat Calendar</a>'+
+    '</div>';
+  root.appendChild(b);
+
+  var island = b.querySelector(".island"), closeBtn = b.querySelector(".close");
+  island.addEventListener("click", function(){ b.classList.add("open"); island.setAttribute("aria-expanded","true"); });
+  closeBtn.addEventListener("click", function(){ b.classList.remove("open"); island.setAttribute("aria-expanded","false"); island.focus(); });
+
+  function degrade(){ b.querySelector(".note").classList.remove("hide"); } // feed failed, pill stays, panel shows a short note
+
+  function populate(cases, signal){
     var events = [];
     cases.forEach(function(c){ var d=iso(c.published); if(d) events.push({date:d,confirmed:true,title:(c.name||c.org||c.slug),href:BASE+"/breaches/#case/"+encodeURIComponent(c.slug)}); });
     signal.forEach(function(s){ var d=iso(s.sortDate)||iso(s.date); if(d) events.push({date:d,confirmed:(s.verdict==="confirmed"),title:(s.headline||s.id),href:BASE+"/intel/signal/"}); });
-    if(!events.length){ host.remove(); return; }
+    if(!events.length){ degrade(); return; }
     events.sort(function(a,b){return a.date<b.date?1:-1;}); // newest first
 
     var confirmed = events.filter(function(e){return e.confirmed;}).length;
-    var casesN = cases.length, signalN = signal.length;
+    b.querySelector('[data-n="confirmed"]').textContent = confirmed;
+    b.querySelector('[data-n="cases"]').textContent = cases.length;
+    b.querySelector('[data-n="signal"]').textContent = signal.length;
+
+    if(confirmed){ var stat=b.querySelector(".istat"); stat.innerHTML='<b>'+confirmed+'</b> confirmed'; stat.classList.remove("hide"); b.querySelector(".idiv").classList.remove("hide"); }
 
     // Six-week strip anchored to the newest entry, since the feed is sparse.
     var endT = Date.parse(events[0].date+"T00:00:00Z"), WIN = 42, byDay = {};
     events.forEach(function(e){ var idx=Math.round((endT-Date.parse(e.date+"T00:00:00Z"))/DAY_MS); if(idx>=0&&idx<WIN){var k=WIN-1-idx;(byDay[k]=byDay[k]||[]).push(e);} });
     var strip = "";
     for(var i=0;i<WIN;i++){ var day=byDay[i]; var sev=!day?"":day.some(function(e){return e.confirmed;})?"c":"s"; var h=day?Math.min(100,30+day.length*16):16; strip+='<span class="bar '+(sev||"")+'" style="height:'+h+'%"></span>'; }
+    var stripEl=b.querySelector(".strip"); stripEl.innerHTML=strip; stripEl.classList.remove("hide");
 
     var recent = events.slice(0,3).map(function(e){
       var dd=new Date(Date.parse(e.date+"T00:00:00Z"));
       var tag=e.confirmed?'<span class="tg c">Confirmed</span>':'<span class="tg s">Claimed</span>';
       return '<a class="it'+(e.confirmed?'':' s')+'" href="'+esc(e.href)+'"><span class="dt">'+dd.getUTCDate()+' '+MON[dd.getUTCMonth()]+'</span><span class="tx">'+esc(e.title)+'</span>'+tag+'</a>';
     }).join("");
-
-    var root = host.attachShadow({mode:"open"});
-    var st = document.createElement("style"); st.textContent = CSS; root.appendChild(st);
-    var b = document.createElement("div"); b.className = "b host";
-
-    b.innerHTML =
-      '<button class="island" aria-expanded="false" aria-label="Open the Threat Calendar">'+
-        '<span class="dot"></span>'+
-        '<span class="iname">Threat Calendar</span>'+
-        '<span class="idiv"></span>'+
-        '<span class="istat"><b>'+confirmed+'</b> confirmed</span>'+
-        '<span class="iopen">View'+CHEV+'</span>'+
-      '</button>'+
-      '<div class="panel" role="region" aria-label="Threat Calendar summary">'+
-        '<div class="phead">'+
-          '<span class="ptitle"><span class="dot"></span>UK &amp; Europe Threat Calendar</span>'+
-          '<button class="close">Collapse'+CHEV+'</button>'+
-        '</div>'+
-        '<div class="tiles">'+
-          '<div class="tile hot"><div class="n">'+confirmed+'</div><div class="l">confirmed incidents</div></div>'+
-          '<div class="tile"><div class="n">'+casesN+'</div><div class="l">full case files</div></div>'+
-          '<div class="tile"><div class="n">'+signalN+'</div><div class="l">Signal rulings</div></div>'+
-        '</div>'+
-        '<div class="strip" aria-hidden="true">'+strip+'</div>'+
-        '<div class="feed">'+recent+'</div>'+
-        '<a class="cta" href="'+BASE+'/threat-calendar/">Open the full Threat Calendar</a>'+
-      '</div>';
-    root.appendChild(b);
-
-    var island = b.querySelector(".island"), closeBtn = b.querySelector(".close");
-    island.addEventListener("click", function(){ b.classList.add("open"); island.setAttribute("aria-expanded","true"); });
-    closeBtn.addEventListener("click", function(){ b.classList.remove("open"); island.setAttribute("aria-expanded","false"); island.focus(); });
+    var feedEl=b.querySelector(".feed"); feedEl.innerHTML=recent; feedEl.classList.remove("hide");
   }
 
   fetch(BASE + "/api/calendar", { mode: "cors" })
     .then(function(r){ if(!r.ok) throw new Error("calendar "+r.status); return r.json(); })
-    .then(function(d){ build((d&&d.cases)||[], (d&&d.signal)||[]); })
-    .catch(function(e){ if(window.console) console.warn("[bf-threat-banner] hidden, feed unavailable:", e.message); host.remove(); });
+    .then(function(d){ populate((d&&d.cases)||[], (d&&d.signal)||[]); })
+    .catch(function(e){ if(window.console) console.warn("[bf-threat-banner] feed unavailable, pill kept:", e.message); degrade(); });
 })();
