@@ -177,11 +177,12 @@
 .mot-byline a:hover{border-bottom-color:var(--accent)}
 .mot-intro h1{font-family:var(--display);font-weight:800;color:var(--ink);font-size:clamp(2.1rem,1.4rem + 3vw,3.3rem);line-height:1.08;letter-spacing:-.02em;max-width:16ch;margin:.3em 0 0}
 .mot-intro p{color:var(--muted);font-size:1.12rem;max-width:58ch;margin-top:14px}
-.mot-stage{position:relative;overflow:hidden;background:var(--stage);border-radius:20px;margin:30px 0 8px;min-height:360px;display:flex;align-items:flex-end;box-shadow:0 24px 60px rgba(16,34,51,.18)}
+.mot-stage{position:relative;overflow:hidden;background:var(--stage);border-radius:20px;margin:30px 0 8px;min-height:400px;display:flex;align-items:flex-end;box-shadow:0 24px 60px rgba(16,34,51,.18)}
 .mot-stage svg{position:absolute;inset:0;width:100%;height:100%}
 .mot-stage .q{position:relative;padding:40px 44px;max-width:760px}
 .mot-num{font:600 .78rem/1 var(--mono);letter-spacing:.2em;color:#f5b73c}
-.mot-stage blockquote{font-family:var(--display);font-weight:800;color:#fff;font-size:clamp(2.2rem,1.4rem + 4vw,4rem);line-height:1.02;letter-spacing:-.02em;margin:10px 0 14px;text-shadow:0 2px 30px rgba(0,0,0,.5)}
+.mot-stage blockquote{font-family:var(--display);font-weight:800;color:#fff;font-size:clamp(1.9rem,1.2rem + 2.9vw,3.4rem);line-height:1.04;letter-spacing:-.02em;margin:10px 0 14px;text-shadow:0 2px 30px rgba(0,0,0,.5)}
+.mot-stage.long blockquote{font-size:clamp(1.35rem,1rem + 1.4vw,1.75rem);line-height:1.12}
 .mot-stage cite{font-style:normal;color:#e7cf9a;font-size:1rem}
 .mot-stage cite b{color:#fff;font-weight:600}
 .mot-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:30px 32px;margin:26px 0;box-shadow:0 10px 30px rgba(16,34,51,.05)}
@@ -469,7 +470,7 @@
     </div>
   </article>
 
-  <div class="mot-stage">
+  <div class="mot-stage long">
     <svg viewBox="0 0 1080 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <radialGradient id="jglow" cx="70%" cy="28%" r="62%"><stop offset="0" stop-color="#143039"/><stop offset="55%" stop-color="#0e1a20"/><stop offset="100%" stop-color="#0d1116"/></radialGradient>
