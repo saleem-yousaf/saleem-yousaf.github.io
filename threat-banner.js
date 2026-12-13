@@ -38,8 +38,9 @@
   var CSS =
   ":host{all:initial}"+
   "*{box-sizing:border-box;margin:0;padding:0;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"+
-  ".b{background:linear-gradient(180deg,#10151e,#161d28);border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden;color:#cfd8e4}"+
-  ".top{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;width:100%;padding:11px 15px;background:none;border:0;text-align:left;color:inherit;cursor:pointer}"+
+  ".b{background:linear-gradient(180deg,#10151e,#161d28);border:1px solid rgba(255,255,255,.16);border-radius:12px;overflow:hidden;color:#cfd8e4;box-shadow:0 2px 16px rgba(0,0,0,.35)}"+
+  ".top{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;width:100%;padding:12px 15px;background:none;border:0;text-align:left;color:inherit;cursor:pointer}"+
+  ".top:hover{background:rgba(255,255,255,.04)}"+
   ".top:focus-visible{outline:2px solid "+ACCENT+";outline-offset:-2px}"+
   ".mk{display:flex;flex-direction:column;gap:2px;min-width:0}"+
   ".mk .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:"+ACCENT+"}"+
@@ -53,8 +54,9 @@
   ".st{text-align:right;line-height:1.15}"+
   ".st .big{font-weight:800;font-size:17px;color:"+CONFIRMED+"}"+
   ".st .sm{font-size:11px;color:#8c99ab;margin-left:5px}"+
-  ".cv{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#8c99ab;flex:none;transition:transform .25s;font-size:12px}"+
-  ".b.open .cv{transform:rotate(180deg)}"+
+  ".tog{display:inline-flex;align-items:center;gap:6px;font-family:ui-monospace,monospace;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:"+ACCENT+";border:1px solid "+ACCENT+";border-radius:999px;padding:6px 11px;flex:none;white-space:nowrap}"+
+  ".tog svg{width:10px;height:10px;transition:transform .25s}"+
+  ".b.open .tog svg{transform:rotate(180deg)}"+
   ".dw{max-height:0;overflow:hidden;transition:max-height .3s ease}"+
   ".b.open .dw{max-height:440px}"+
   ".di{padding:2px 15px 15px;border-top:1px solid rgba(255,255,255,.06)}"+
@@ -119,7 +121,7 @@
       '<button class="top" aria-expanded="false">'+
         '<span class="mk"><span class="k">UK &amp; Europe Threat Calendar</span><span class="m">'+period+'</span></span>'+
         '<span class="strip" aria-hidden="true">'+strip+'</span>'+
-        '<span class="rt"><span class="st"><span class="big">'+confWin+'</span><span class="sm">confirmed in six weeks</span></span><span class="cv">v</span></span>'+
+        '<span class="rt"><span class="st"><span class="big">'+confWin+'</span><span class="sm">confirmed in six weeks</span></span><span class="tog"><span class="tlbl">View</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></span></span>'+
       '</button>'+
       '<div class="dw"><div class="di">'+
         '<div class="dh"><span class="t">Most recent</span><span class="lg"><span><i class="ic"></i>Confirmed</span><span><i class="is"></i>Claimed</span></span></div>'+
@@ -129,9 +131,11 @@
     root.appendChild(wrap);
 
     var top = wrap.querySelector(".top");
+    var tlbl = wrap.querySelector(".tlbl");
     top.addEventListener("click", function(){
       var open = wrap.classList.toggle("open");
       top.setAttribute("aria-expanded", open ? "true" : "false");
+      if(tlbl) tlbl.textContent = open ? "Close" : "View";
     });
   }
 
