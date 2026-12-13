@@ -53,7 +53,7 @@
   ".dot{width:8px;height:8px;border-radius:50%;background:"+CONFIRMED+";flex:none;box-shadow:0 0 0 0 rgba(255,106,56,.5);animation:pulse 2.2s infinite}"+
   "@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,106,56,.5)}70%{box-shadow:0 0 0 8px rgba(255,106,56,0)}100%{box-shadow:0 0 0 0 rgba(255,106,56,0)}}"+
   "@media(prefers-reduced-motion:reduce){.dot{animation:none}}"+
-  ".iname{font-weight:700;font-size:13.5px;color:#fff;white-space:nowrap;letter-spacing:.01em}"+
+  ".itext{display:flex;flex-direction:column;gap:1px;align-items:flex-start}"+".iline{display:flex;align-items:center;gap:9px}"+".iname{font-weight:700;font-size:13.5px;color:#fff;white-space:nowrap;letter-spacing:.01em}"+".isub{font-size:10px;color:#8c99ab;white-space:nowrap;letter-spacing:.01em}"+
   ".idiv{width:1px;height:16px;background:rgba(255,255,255,.16)}"+
   ".idiv.hide,.istat.hide{display:none}"+
   ".istat{font-family:ui-monospace,monospace;font-size:12px;color:#aeb9c9;white-space:nowrap}"+
@@ -108,14 +108,15 @@
   b.innerHTML =
     '<button class="island" aria-expanded="false" aria-label="Open the Threat Calendar">'+
       '<span class="dot"></span>'+
-      '<span class="iname">Threat Calendar</span>'+
-      '<span class="idiv hide"></span>'+
-      '<span class="istat hide"></span>'+
-      '<span class="iopen">View'+CHEV+'</span>'+
+      '<span class="itext">'+
+        '<span class="iline"><span class="iname">Threat Calendar</span><span class="idiv hide"></span><span class="istat hide"></span></span>'+
+        '<span class="isub">Live global breach tracker</span>'+
+      '</span>'+
+      '<span class="iopen">Open'+CHEV+'</span>'+
     '</button>'+
     '<div class="panel" role="region" aria-label="Threat Calendar summary">'+
       '<div class="phead">'+
-        '<span class="ptitle"><span class="dot"></span>UK &amp; Europe Threat Calendar</span>'+
+        '<span class="ptitle"><span class="dot"></span>Global Threat Calendar</span>'+
         '<button class="close">Collapse'+CHEV+'</button>'+
       '</div>'+
       '<div class="tiles">'+
