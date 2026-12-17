@@ -18,12 +18,14 @@
     logoLeft: 'Saleem',
     logoRight: 'Yousaf',
     items: [
-      { label: 'About',       href: 'https://saleemyousaf.co.uk/about/' },
-      { label: 'Experience',  href: 'https://saleemyousaf.co.uk/experience/' },
+      { label: 'About', dropdown: [
+        { label: 'Overview',    href: 'https://saleemyousaf.co.uk/about/' },
+        { label: 'Experience',  href: 'https://saleemyousaf.co.uk/experience/' },
+        { label: 'Motivators',  href: 'https://saleemyousaf.co.uk/motivators/' }
+      ]},
       { label: 'Capabilities', href: 'https://saleemyousaf.co.uk/capabilities/' },
       { label: 'Projects',    href: 'https://saleemyousaf.co.uk/projects/' },
       { label: 'Labs',        href: 'https://saleemyousaf.co.uk/labs/' },
-    { label: 'Motivators',  href: 'https://saleemyousaf.co.uk/motivators/' },
       { label: 'Articles',    href: 'https://saleemyousaf.co.uk/articles/', dropdown: [
         { label: 'All Articles',                href: 'https://saleemyousaf.co.uk/articles/' },
         { label: 'Assume Breach',               href: 'https://saleemyousaf.co.uk/assume-breach/' },
@@ -88,9 +90,10 @@
       <nav class="site-nav-injected" aria-label="Primary">
         <div class="nav-inner">
           <a href="${escapeHtml(NAV_CONFIG.logoHref)}" class="nav-logo">${escapeHtml(NAV_CONFIG.logoLeft)} <span>${escapeHtml(NAV_CONFIG.logoRight)}</span></a>
-          <ul class="nav-links">
+          <ul class="nav-links nav-primary">
             ${internalItems}
-            <li><span class="nav-divider" aria-hidden="true"></span></li>
+          </ul>
+          <ul class="nav-links nav-utility">
             ${externalItems}
             ${cta}
             ${themeToggle}
@@ -106,7 +109,9 @@
   const NAV_CSS = `
     .site-nav-injected { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(245,247,250,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.07); font-family: 'Inter', -apple-system, sans-serif; }
     [data-theme="dark"] .site-nav-injected{background:rgba(9,12,16,0.85)!important;border-bottom-color:rgba(255,255,255,0.08)!important}[data-theme="dark"] .site-nav-injected .nav-logo{color:#e6eaf0}[data-theme="dark"] .site-nav-injected .nav-links a,[data-theme="dark"] .site-nav-injected .nav-dropdown-toggle{color:#aeb5bf}[data-theme="dark"] .site-nav-injected .nav-links a:hover,[data-theme="dark"] .site-nav-injected .nav-dropdown-toggle:hover{color:#ffffff}[data-theme="dark"] .site-nav-injected .nav-links a.active{color:#2dd4bf}[data-theme="dark"] .site-nav-injected .nav-divider{background:rgba(255,255,255,0.14)}[data-theme="dark"] .site-nav-injected .nav-dropdown-menu-inner{background:#161b22;border-color:rgba(255,255,255,0.1)}[data-theme="dark"] .site-nav-injected .nav-dropdown-menu a{color:#aeb5bf}[data-theme="dark"] .site-nav-injected .nav-dropdown-menu a:hover{background:#1c232c;color:#ffffff}[data-theme="dark"] .site-nav-injected .nav-cta{color:#ffffff!important}
-    .site-nav-injected .nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+    .site-nav-injected .nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 32px; height: 60px; display: flex; align-items: center; gap: 24px; }
+    .site-nav-injected .nav-primary { flex: 1; justify-content: center; }
+    .site-nav-injected .nav-utility { gap: 16px; flex: none; }
     .site-nav-injected .nav-logo { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: #17222e; text-decoration: none; letter-spacing: 0.02em; }
     .site-nav-injected .nav-logo span { color: #0f8a74; }
     .site-nav-injected .nav-links { display: flex; gap: 28px; list-style: none; align-items: center; margin: 0; padding: 0; }
