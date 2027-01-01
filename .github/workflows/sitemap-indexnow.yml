@@ -1,0 +1,48 @@
+# Keeps sitemap.xml lastmod dates honest and tells IndexNow what moved.
+# Google only recrawls off a changed lastmod (its Indexing API is limited to job
+# and livestream pages, and it ignores IndexNow), so an accurate lastmod is the
+# lever that matters for Google. IndexNow covers Bing, Yandex and the AI engines
+# that read Bing. Runs on every push to main (a deploy) and on demand.
+name: Sitemap and IndexNow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Needed so the job can commit the refreshed sitemap back to main. A commit made
+# with the built-in token does not start another workflow run, so there is no loop.
+permissions:
+  contents: write
+
+concurrency:
+  group: sitemap-indexnow
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history, so each file's real last-commit date is available. A
+          # shallow checkout would stamp every page with the deploy commit date.
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Update sitemap lastmod and notify IndexNow
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/update_sitemap.py
+      - name: Commit the sitemap if it changed
+        run: |
+          if [ -n "$(git status --porcelain sitemap.xml)" ]; then
+            git config user.name "Saleem Yousaf"
+            git config user.email "yousafsa@googlemail.com"
+            git add sitemap.xml
+            git commit -m "Refresh sitemap lastmod dates"
+            git push
+          else
+            echo "sitemap unchanged, nothing to commit"
+          fi
